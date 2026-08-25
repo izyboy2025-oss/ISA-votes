@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Elections</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" type="image/png" href="favicon.jpg">
+</head>
+<body>
+
+  <div class="masthead">
+    <span class="eyebrow">Student <strong>Elections</strong></span>
+    <span class="eyebrow" id="electionYearTag"></span>
+  </div>
+
+  <!-- SCREEN: index number entry -->
+  <div class="card" id="screen-entry">
+    <div id="entryStatusPill"></div>
+    <h1 class="display">Verify your index number</h1>
+    <p class="sub">Enter your student index number to check eligibility and begin voting.</p>
+    <div class="error-banner" id="entryError"></div>
+    <label for="indexInput">Index number</label>
+    <input type="text" id="indexInput" placeholder="e.g. 20240001" autocomplete="off" />
+    <button class="btn-primary" id="verifyBtn">Continue</button>
+  </div>
+
+  <!-- SCREEN: loading ballot -->
+  <div class="card" id="screen-loading" style="display:none;">
+    <div class="center-text">
+      <p class="sub">Loading your ballot <span class="loading-dots"><span></span><span></span><span></span></span></p>
+    </div>
+  </div>
+
+  <!-- SCREEN: ballot -->
+  <div class="card wide" id="screen-ballot" style="display:none;">
+    <div class="voter-banner" id="ballotVoterBanner"></div>
+    <h1 class="display">Complete your ballot</h1>
+    <p class="sub">Select one option for every position, then review before submitting.</p>
+    <div class="error-banner" id="ballotError"></div>
+    <div id="positionsContainer"></div>
+    <button class="btn-primary" id="reviewBtn">Review my selections</button>
+  </div>
+
+  <!-- SCREEN: review -->
+  <div class="card wide" id="screen-review" style="display:none;">
+    <div class="voter-banner" id="reviewVoterBanner"></div>
+    <h1 class="display">Review your selections</h1>
+    <p class="sub">Check everything carefully. Once submitted, your vote cannot be changed.</p>
+    <div id="reviewContainer"></div>
+    <div class="error-banner" id="reviewError"></div>
+    <div class="btn-row">
+      <button class="btn-secondary" id="backBtn">Go back</button>
+      <button class="btn-primary" id="submitBtn">Submit final vote</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: confirmation -->
+  <div class="card" id="screen-confirm" style="display:none;">
+    <div class="seal">&#10003;</div>
+    <h1 class="display center-text">Your vote has been recorded</h1>
+    <p class="sub center-text">Thank you for participating. You cannot vote again in this election.</p>
+  </div>
+
+  <!-- SCREEN: results-released / voting-closed message -->
+  <div class="card wide" id="screen-message" style="display:none;">
+    <h1 class="display" id="messageTitle">Voting has ended</h1>
+    <p class="sub" id="messageBody"></p>
+    <div id="resultsContainer"></div>
+    <button class="btn-primary" id="shareResultsBtn" style="display:none;">Share results (download PDF)</button>
+  </div>
+
+  <p class="footer-note">Your identity is verified against the official student roster. Ballots are recorded anonymously and cannot be traced back to you.</p>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

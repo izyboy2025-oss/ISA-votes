@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Election Admin</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" type="image/png" href="favicon.jpg">
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h1>Election Admin</h1>
+      <p>Sign in with your administrator account.</p>
+      <div class="toast" id="loginError" style="display:none;position:static;background:var(--brick-soft);color:var(--brick);margin-bottom:8px;"></div>
+      <label>Email</label>
+      <input type="text" id="loginEmail" autocomplete="username" />
+      <label>Password</label>
+      <input type="text" id="loginPassword" autocomplete="current-password" style="-webkit-text-security: disc;" />
+      <button id="loginBtn" style="width:100%;">Sign in</button>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="appShell">
+    <div class="sidebar">
+      <div class="brand">Election Admin<small id="adminNameTag"></small></div>
+      <div class="nav-item active" data-view="dashboard">Dashboard</div>
+      <div class="nav-item" data-view="elections">Elections</div>
+      <div class="nav-item" data-view="students">Students</div>
+      <div class="nav-item" data-view="positions">Positions</div>
+      <div class="nav-item" data-view="candidates">Candidates</div>
+      <div class="nav-item" data-view="results">Votes &amp; Results</div>
+      <div class="nav-item" data-view="audit">Audit Log</div>
+      <div class="spacer"></div>
+      <div class="logout" id="logoutBtn">Sign out</div>
+    </div>
+
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <h2 class="view-title">Dashboard</h2>
+        <p class="view-sub" id="dashElectionName">No election selected</p>
+        <div class="metric-grid" id="metricGrid"></div>
+        <div class="panel" id="lifecyclePanel"></div>
+      </div>
+
+      <!-- ELECTIONS -->
+      <div class="view" id="view-elections">
+        <h2 class="view-title">Elections</h2>
+        <p class="view-sub">Create elections and manage their lifecycle.</p>
+        <div class="panel">
+          <h3>Create new election</h3>
+          <label class="field-label">Name</label>
+          <input type="text" id="newElectionName" placeholder="Student Elections 2026" />
+          <label class="field-label">Academic year</label>
+          <input type="text" id="newElectionYear" placeholder="2026/2027" />
+          <button id="createElectionBtn" style="margin-top:16px;">Create election (DRAFT)</button>
+        </div>
+        <div class="panel">
+          <h3>All elections</h3>
+          <table><thead><tr><th>Name</th><th>Status</th><th>Year</th><th>Select</th></tr></thead>
+          <tbody id="electionsTableBody"></tbody></table>
+        </div>
+        <div class="panel danger-zone">
+          <h3>Testing tools</h3>
+          <p class="small-muted" style="margin-bottom:14px;">Wipes all ballots, participation records, and voting sessions for the <strong>currently selected</strong> election so you can run through voting again from a clean slate. Does not touch positions, candidates, students, or the election's lifecycle status. Cannot be undone.</p>
+          <button class="danger" id="resetVotesBtn">Reset votes for selected election</button>
+          <div class="small-muted" id="resetVotesResult" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- STUDENTS -->
+      <div class="view" id="view-students">
+        <h2 class="view-title">Students</h2>
+        <p class="view-sub">Manage the eligible-voter roster.</p>
+        <div class="panel">
+          <h3>Bulk import (CSV)</h3>
+          <p class="small-muted">Format: <code>index_number,full_name</code> — first row may be a header.</p>
+          <textarea id="csvInput" rows="6" placeholder="20240001,John Doe&#10;20240002,Mary Smith"></textarea>
+          <button id="importStudentsBtn" style="margin-top:12px;">Import students</button>
+          <div class="small-muted" id="importResult" style="margin-top:10px;"></div>
+        </div>
+        <div class="panel">
+          <div class="flex-between">
+            <h3 style="margin:0;">Roster</h3>
+            <input type="text" id="studentSearch" placeholder="Search index or name…" style="width:240px;" />
+          </div>
+          <table style="margin-top:12px;"><thead><tr><th>Index</th><th>Name</th><th>Status</th><th>Voted?</th><th></th></tr></thead>
+          <tbody id="studentsTableBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- POSITIONS -->
+      <div class="view" id="view-positions">
+        <h2 class="view-title">Positions</h2>
+        <p class="view-sub">Configure positions for the selected election.</p>
+        <div class="panel">
+          <h3>Add position</h3>
+          <label class="field-label">Name</label>
+          <input type="text" id="newPositionName" placeholder="President" />
+          <label class="field-label">Description</label>
+          <input type="text" id="newPositionDesc" placeholder="Optional" />
+          <label class="field-label">Voting type</label>
+          <select id="newPositionType">
+            <option value="SINGLE_CHOICE">Single choice (multiple candidates)</option>
+            <option value="YES_NO">YES / NO (one candidate)</option>
+          </select>
+          <label class="field-label">Display order</label>
+          <input type="text" id="newPositionOrder" placeholder="1" />
+          <label class="field-label"><input type="checkbox" id="newPositionRequired" checked style="width:auto;display:inline-block;vertical-align:middle;" /> Required</label>
+          <button id="addPositionBtn" style="margin-top:16px;">Add position</button>
+        </div>
+        <div class="panel">
+          <h3>Positions in this election</h3>
+          <table><thead><tr><th>Order</th><th>Name</th><th>Type</th><th>Required</th><th></th></tr></thead>
+          <tbody id="positionsTableBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- CANDIDATES -->
+      <div class="view" id="view-candidates">
+        <h2 class="view-title">Candidates</h2>
+        <p class="view-sub">Add candidates to positions, with optional photos.</p>
+        <div class="panel">
+          <h3>Add candidate</h3>
+          <label class="field-label">Position</label>
+          <select id="newCandidatePosition"></select>
+          <label class="field-label">Full name</label>
+          <input type="text" id="newCandidateName" />
+          <label class="field-label">Short bio</label>
+          <input type="text" id="newCandidateBio" placeholder="Optional" />
+          <label class="field-label">Symbol</label>
+          <input type="text" id="newCandidateSymbol" placeholder="Optional, e.g. a party symbol" />
+          <label class="field-label">Photo</label>
+          <input type="file" id="newCandidatePhoto" accept="image/*" />
+          <button id="addCandidateBtn" style="margin-top:16px;">Add candidate</button>
+        </div>
+        <div class="panel">
+          <h3>Candidates in this election</h3>
+          <table><thead><tr><th></th><th>Name</th><th>Position</th><th>Active</th><th></th></tr></thead>
+          <tbody id="candidatesTableBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="view" id="view-results">
+        <h2 class="view-title">Votes &amp; Results</h2>
+        <p class="view-sub">Live tallies for the selected election. Publish when ready.</p>
+        <div class="panel" id="readinessPanel"></div>
+        <div class="panel" id="resultsPanel"></div>
+      </div>
+
+      <!-- AUDIT -->
+      <div class="view" id="view-audit">
+        <h2 class="view-title">Audit Log</h2>
+        <p class="view-sub">Record of administrative actions.</p>
+        <div class="panel">
+          <table><thead><tr><th>When</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+          <tbody id="auditTableBody"></tbody></table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
